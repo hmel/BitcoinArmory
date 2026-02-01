@@ -1,13 +1,23 @@
-CMAKE_MINIMUM_REQUIRED(VERSION 3.5) # ubuntu 16 version
+CMAKE_MINIMUM_REQUIRED(VERSION 3.10)
 SET(CMAKE_CXX_STANDARD 17)
+PROJECT(BitcoinArmory C CXX)
 
-SET(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
+# Find system liblmdb
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LMDB REQUIRED lmdb)
+
+# Find system libcapnp
+#Workaround for buggy debian cmake file
+set(FOUND_LIBATOMIC TRUE)
+find_package(CapnProto REQUIRED)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 OPTION(ENABLE_TESTS "enable building of tests" OFF)
 SET(THIRD_PARTY_PATH ".." CACHE STRING "path 3rd party libs")
 
 #### detect build env ####
-PROJECT(BitcoinArmory C CXX)
+
 IF (CMAKE_SYSTEM_NAME STREQUAL "MSYS")
     SET(MINGW 1)
 ENDIF ()
@@ -28,13 +38,6 @@ ELSE ()
     SET(CMAKE_FIND_LIBRARY_SUFFIXES .a .so)
     SET(CMAKE_LIBRARY_HINTS "")
 ENDIF ()
-
-## lmdb ##
-FIND_LIBRARY (LMDB_LIB liblmdb HINTS ${THIRD_PARTY_PATH}/lmdb/libraries/liblmdb)
-IF (NOT LMDB_LIB)
-    MESSAGE(FATAL_ERROR "Could not find LMDB lib")
-ENDIF ()
-SET(LMDB_INCLUDE_DIRS ${THIRD_PARTY_PATH}/lmdb/libraries/liblmdb)
 
 ## libbtc ##
 IF (IS_ABSOLUTE ${THIRD_PARTY_PATH})
@@ -74,32 +77,8 @@ IF (NOT LIBWEBSOCKETS_LIB)
 ENDIF ()
 SET(LIBWEBSOCKETS_INCLUDE_DIRS ${LWS_PATH}/build/include)
 
-## capnproto ##
-IF (IS_ABSOLUTE ${THIRD_PARTY_PATH})
-    SET(CAPNP_PATH ${THIRD_PARTY_PATH}/capnproto)
-ELSE ()
-    SET(CAPNP_PATH ${CMAKE_SOURCE_DIR}/${THIRD_PARTY_PATH}/capnproto)
-ENDIF ()
-
 SET(CAPNP_SUFFIX c++/src)
-SET(CAPNP_INCLUDE_DIRS ${CAPNP_PATH}/${CAPNP_SUFFIX})
-
-FIND_LIBRARY (CAPNPROTO_LIB libcapnp HINTS ${CAPNP_PATH}/build/${CAPNP_SUFFIX}/capnp)
-IF (NOT CAPNPROTO_LIB)
-    MESSAGE (FATAL_ERROR "Failed to find capnp lib")
-ENDIF ()
-
-## capnp compiler ##
-SET(CAPNP_EXECUTABLE ${CAPNP_PATH}/build/${CAPNP_SUFFIX}/capnp/capnp.exe)
-IF (NOT EXISTS ${CAPNP_EXECUTABLE})
-    MESSAGE (FATAL_ERROR "Could not find capnp binary at: ${CAPNP_EXECUTABLE}")
-ENDIF ()
-
-## kj (capnproto dependency) ##
-FIND_LIBRARY (KJ_LIB libkj HINTS ${CAPNP_PATH}/build/${CAPNP_SUFFIX}/kj)
-IF (NOT KJ_LIB)
-    MESSAGE (FATAL_ERROR "Failed ot find kj lib")
-ENDIF ()
+SET(CAPNP_INCLUDE_DIRS ${CAPNP_SUFFIX})
 
 ## gtest ##
 IF (ENABLE_TESTS)
@@ -109,12 +88,6 @@ IF (ENABLE_TESTS)
     ENDIF ()
     MESSAGE ("gtest lib: ${GTEST_LIB}")
 ENDIF (ENABLE_TESTS)
-
-## winsock ##
-FIND_LIBRARY (WINSOCK_LIB ws2_32)
-IF (NOT WINSOCK_LIB)
-    MESSAGE (FATAL_ERROR "Could not find system lib: ws2_32.dll")
-ENDIF ()
 
 IF (NOT CMAKE_BUILD_TYPE)
     SET(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Release with debug info version" FORCE)

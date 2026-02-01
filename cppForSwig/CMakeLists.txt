@@ -171,24 +171,24 @@ TARGET_LINK_LIBRARIES(ArmoryCommon
 )
 
 SET(LIBARMORYCLI_SOURCES
-    ArmoryConfig.cpp
+    Utils/ArmoryConfig.cpp
     BDM_mainthread.cpp
     BDM_Server.cpp
-    BIP150_151.cpp
-    BIP15x_Handshake.cpp
+    Utils/BIP150_151.cpp
+    Utils/BIP15x_Handshake.cpp
     BitcoinP2P.cpp
     BlockDataViewer.cpp
     BtcWallet.cpp
-    HistoryPager.cpp
-    HttpMessage.cpp
-    JSON_codec.cpp
-    LedgerEntry.cpp
+    #HistoryPager.cpp
+    Utils/HttpMessage.cpp
+    Utils/JSON_codec.cpp
+    #Utils/LedgerEntry.cpp
     nodeRPC.cpp
     Progress.cpp
     ScrAddrObj.cpp
     Server.cpp
     StringSockets.cpp
-    ZeroConf.cpp
+    #Utils/ZeroConf.cpp
     gtest/MockedNode.cpp
 )
 
